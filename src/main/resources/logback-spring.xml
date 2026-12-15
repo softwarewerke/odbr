@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- Overridable via environment or -D system properties.
+         Default log file name follows app.name (the artifactId). -->
+    <springProperty scope="context" name="APP_NAME" source="app.name" defaultValue="app"/>
+    <property name="LOG_FILE" value="${LOG_FILE:-logs/${APP_NAME}.log}"/>
+    <property name="LOG_MAX_SIZE" value="${LOG_MAX_SIZE:-20MB}"/>
+    <property name="LOG_MAX_BACKUPS" value="${LOG_MAX_BACKUPS:-9}"/>
+
+    <property name="LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} %5p ${PID:- } --- [%15.15t] %-40.40logger{39} : %m%n"/>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- The active file is <name>.log; rolled files are <name>.log.1 .. <name>.log.9 (the oldest is deleted); 10 files in total. -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_FILE}</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+            <fileNamePattern>${LOG_FILE}.%i</fileNamePattern>
+            <minIndex>1</minIndex>
+            <maxIndex>${LOG_MAX_BACKUPS}</maxIndex>
+        </rollingPolicy>
+        <triggeringPolicy class="com.softwarewerke.odbr.LogSizeTriggeringPolicy">
+            <maxFileSize>${LOG_MAX_SIZE}</maxFileSize>
+        </triggeringPolicy>
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+
+</configuration>
